@@ -14,13 +14,13 @@ namespace LibraryAPI.src.Domain.Repositories.Books
 
         public async Task AddBookAsync(Book book)
         {
-            await this._context.Books.AddAsync(book);
+            this._context.Books.Add(book);
             await this._context.SaveChangesAsync();
         }
 
         public async Task DeleteBookAsync(Guid id)
         {
-            var book = await this._context.Books.FirstOrDefaultAsync(x => x.Id == id);
+            var book = await this._context.Books.SingleOrDefaultAsync(x => x.Id == id);
 
             if (book != null)
             {
@@ -40,7 +40,7 @@ namespace LibraryAPI.src.Domain.Repositories.Books
         {
             return await this._context.Books
                 .Include(book => book.Loans)
-                .FirstOrDefaultAsync(book => book.Id == id);
+                .SingleOrDefaultAsync(book => book.Id == id);
         }
     }
 }
