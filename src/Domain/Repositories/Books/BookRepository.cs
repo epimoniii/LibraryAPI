@@ -12,24 +12,35 @@ namespace LibraryAPI.src.Domain.Repositories.Books
             _context = context;
         }
 
-        public Task AddBookAsync(Book book)
+        public async Task AddBookAsync(Book book)
         {
-            throw new NotImplementedException();
+            await this._context.Books.AddAsync(book);
+            await this._context.SaveChangesAsync();
         }
 
-        public Task DeleteBookAsync(Guid id)
+        public async Task DeleteBookAsync(Guid id)
         {
-            throw new NotImplementedException();
+            var book = await this._context.Books.FirstOrDefaultAsync(x => x.Id == id);
+
+            if (book != null)
+            {
+                this._context.Books.Remove(book);
+                await this._context.SaveChangesAsync();
+            }
         }
 
         public async Task<IEnumerable<Book>> GetAllBooksAsync()
         {
-            return await this._context.Books.ToListAsync();
+            return await this._context.Books
+                .Include(book => book.Loans)
+                .ToListAsync();
         }
 
-        public Task<Book> GetBookByIdAsync(Guid id)
+        public async Task<Book?> GetBookByIdAsync(Guid id)
         {
-            throw new NotImplementedException();
+            return await this._context.Books
+                .Include(book => book.Loans)
+                .FirstOrDefaultAsync(book => book.Id == id);
         }
     }
 }
