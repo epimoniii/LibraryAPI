@@ -13,5 +13,7 @@ namespace LibraryAPI.src.Domain.Models
         public string ISBN { get; set; }
         public int PublishedYear { get; set; }
         public bool isAvailable { get; set; }
+
+        public ICollection<Loan> Loans { get; } = new List<Loan>();
     }
 }

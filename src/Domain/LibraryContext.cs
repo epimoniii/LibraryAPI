@@ -18,6 +18,15 @@ namespace LibraryAPI.src.Domain
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            modelBuilder.Entity<Loan>()
+                .HasOne(loan => loan.Book)
+                .WithMany(book => book.Loans)
+                .HasForeignKey(loan => loan.BookId);
+
+            modelBuilder.Entity<Loan>()
+                .HasOne(loan => loan.User)
+                .WithMany(user => user.Loans)
+                .HasForeignKey(loan => loan.UserId);
         }
     }
 }

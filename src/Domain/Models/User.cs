@@ -14,5 +14,6 @@ namespace LibraryAPI.src.Domain.Models
         public string Email { get; set; }
 
         public DateTime RegisteredDate { get; set; }
+        public ICollection<Loan> Loans { get; } = new List<Loan>();
     }
 }
