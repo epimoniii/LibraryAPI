@@ -1,5 +1,8 @@
 
 using LibraryAPI.src.Domain;
+using LibraryAPI.src.Domain.Repositories.Users;
+using LibraryAPI.src.Domain.Repositories.Loans;
+using LibraryAPI.src.Domain.Repositories.Books;
 using Microsoft.EntityFrameworkCore;
 
 namespace LibraryAPI
@@ -10,10 +13,13 @@ namespace LibraryAPI
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            // Add services to the container.
-            builder.Services.AddDbContextFactory<LibraryContext>(options => {
+            builder.Services.AddDbContext<LibraryContext>(options => {
                 options.UseInMemoryDatabase("InMemory");
             });
+
+            builder.Services.AddScoped<IBookRepository, BookRepository>();
+            builder.Services.AddScoped<ILoanRepository, LoanRepository>();
+            builder.Services.AddScoped<IUserRepository, UserRepository>();
 
             builder.Services.AddControllers();
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
@@ -22,12 +28,9 @@ namespace LibraryAPI
 
             var app = builder.Build();
 
-            // Configure the HTTP request pipeline.
-            if (app.Environment.IsDevelopment())
-            {
-                app.UseSwagger();
-                app.UseSwaggerUI();
-            }
+            app.StartSeed();
+            app.UseSwagger();
+            app.UseSwaggerUI();
 
             app.UseHttpsRedirection();
 
