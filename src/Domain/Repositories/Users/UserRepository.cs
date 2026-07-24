@@ -1,5 +1,5 @@
 ﻿using LibraryAPI.src.Domain.Models;
-using System.Data.Entity;
+using Microsoft.EntityFrameworkCore;
 
 namespace LibraryAPI.src.Domain.Repositories.Users
 {
@@ -11,15 +11,16 @@ namespace LibraryAPI.src.Domain.Repositories.Users
             _context = context;
         }
 
-        public async Task AddUserAsync(User user)
+        public async Task<Guid> AddUserAsync(User user)
         {
             this._context.Add(user);
             await this._context.SaveChangesAsync();
+            return user.Id;
         }
 
         public async Task DeleteUserAsync(Guid id)
         {
-            var user = await this._context.Users.FirstOrDefaultAsync(x => x.Id == id);
+            var user = await this._context.Users.SingleOrDefaultAsync(x => x.Id == id);
 
             if (user != null)
             {
@@ -39,7 +40,17 @@ namespace LibraryAPI.src.Domain.Repositories.Users
         {
             return await this._context.Users
                 .Include(user => user.Loans)
-                .FirstOrDefaultAsync(user => user.Id == id);
+                .SingleOrDefaultAsync(user => user.Id == id);
+        }
+
+        public async Task UpdateUserAsync(Guid id, User user)
+        {
+            var u = await this._context.Users.SingleOrDefaultAsync(user => user.Id == id);
+
+            u.Name = user.Name;
+            u.Email = user.Email;
+
+            await this._context.SaveChangesAsync();
         }
     }
 }

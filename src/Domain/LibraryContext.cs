@@ -5,10 +5,6 @@ namespace LibraryAPI.src.Domain
 {
     public class LibraryContext: DbContext
     {
-        protected LibraryContext()
-        {
-        }
-
         public LibraryContext(DbContextOptions<LibraryContext> options) : base(options) { }
 
         public DbSet<User> Users { get; set; }
