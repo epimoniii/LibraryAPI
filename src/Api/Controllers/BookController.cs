@@ -6,11 +6,11 @@ namespace LibraryAPI.src.Api.Controllers
 {
     [ApiController]
     [Route("api/books")]
-    public class BooksController : ControllerBase
+    public class BookController : ControllerBase
     {
         private readonly IBookService bookService;
 
-        public BooksController(IBookService bookService)
+        public BookController(IBookService bookService)
         {
             this.bookService = bookService;
         }
@@ -42,30 +42,29 @@ namespace LibraryAPI.src.Api.Controllers
             [FromRoute] Guid id,
             [FromBody] CreateBookDTO dto) 
         { 
-            try
-            {
-                await this.bookService.UpdateBookAsync(id, dto); 
-                return Ok();
-            } catch (Exception ex)
-            {
-                return NotFound();
-            }
+            var resultOk = await this.bookService.UpdateBookAsync(id, dto);
+            if (resultOk) return Ok();
+            else return NotFound();
         }
 
         [HttpDelete("{id:Guid}")] 
         [ProducesResponseType(StatusCodes.Status200OK)]
-        [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(StatusCodes.Status400BadRequest)]
         public async Task<ActionResult> Delete(
             [FromRoute] Guid id) 
         { 
-            try {
-                await this.bookService.DeleteBookAsync(id); 
-                return Ok();
-            } catch (InvalidOperationException ex) { 
-                return Forbid();
-            } catch (Exception ex) {
-                return NotFound();
-            }
+            var resultOk = await this.bookService.DeleteBookAsync(id); 
+            if (resultOk) return Ok();
+            else return BadRequest();
+        }
+
+        [HttpPost]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        public async Task<ActionResult<Guid>> Create(
+            [FromBody] CreateBookDTO dto) 
+        { 
+            var guid = await this.bookService.CreateBookAsync(dto); 
+            return Ok(guid);
         }
     }
 }
