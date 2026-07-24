@@ -4,6 +4,9 @@ using LibraryAPI.src.Domain.Repositories.Users;
 using LibraryAPI.src.Domain.Repositories.Loans;
 using LibraryAPI.src.Domain.Repositories.Books;
 using Microsoft.EntityFrameworkCore;
+using LibraryAPI.src.Domain.Models;
+using LibraryAPI.src.Api.Dto;
+using LibraryAPI.src.Services.Books;
 
 namespace LibraryAPI
 {
@@ -13,6 +16,9 @@ namespace LibraryAPI
         {
             var builder = WebApplication.CreateBuilder(args);
 
+            builder.Logging.ClearProviders();
+            builder.Logging.AddConsole();
+
             builder.Services.AddDbContext<LibraryContext>(options => {
                 options.UseInMemoryDatabase("InMemory");
             });
@@ -21,22 +27,28 @@ namespace LibraryAPI
             builder.Services.AddScoped<ILoanRepository, LoanRepository>();
             builder.Services.AddScoped<IUserRepository, UserRepository>();
 
+            builder.Services.AddAutoMapper(cfg =>
+            {
+                cfg.CreateMap<Book, BookDTO>();
+                cfg.CreateMap<Book, CreateBookDTO>();
+            });
+
+            builder.Services.AddScoped<IBookService, BookService>();
+
             builder.Services.AddControllers();
-            // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
 
             var app = builder.Build();
 
+            app.UseStatusCodePages();
             app.StartSeed();
+
             app.UseSwagger();
             app.UseSwaggerUI();
 
             app.UseHttpsRedirection();
-
             app.UseAuthorization();
-
-
             app.MapControllers();
 
             app.Run();
