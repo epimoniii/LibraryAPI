@@ -6,8 +6,8 @@ namespace LibraryAPI.src.Domain.Repositories.Users
     {
         Task<IEnumerable<User>> GetAllUsersAsync();
         Task<User?> GetUserByIdAsync(Guid id);
-        Task DeleteUserAsync(Guid id);
+        Task<bool> DeleteUserAsync(Guid id);
         Task<Guid> AddUserAsync(User user);
-        Task UpdateUserAsync(Guid id, User user);
+        Task<bool> UpdateUserAsync(Guid id, User user);
     }
 }

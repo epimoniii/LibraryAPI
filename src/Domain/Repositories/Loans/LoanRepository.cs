@@ -19,7 +19,7 @@ namespace LibraryAPI.src.Domain.Repositories.Loans
             return loan.Id;
         }
 
-        public async Task DeleteLoanAsync(Guid id)
+        public async Task<bool> DeleteLoanAsync(Guid id)
         {
             var loan = await this._context.Loans.SingleOrDefaultAsync(loan => loan.Id == id);
 
@@ -27,12 +27,23 @@ namespace LibraryAPI.src.Domain.Repositories.Loans
             {
                 this._context.Loans.Remove(loan);
                 await this._context.SaveChangesAsync(true);
+                return true;
             }
+            return false;
         }
 
         public async Task<IEnumerable<Loan>> GetAllLoansAsync()
         {
             return await this._context.Loans
+                .Include(loan => loan.Book)
+                .Include(loan => loan.User)
+                .ToListAsync();
+        }
+
+        public async Task<IEnumerable<Loan>> GetActiveLoansAsync()
+        {
+            return await this._context.Loans
+                .Where(loan => loan.ReturnDate == null)
                 .Include(loan => loan.Book)
                 .Include(loan => loan.User)
                 .ToListAsync();
@@ -46,9 +57,22 @@ namespace LibraryAPI.src.Domain.Repositories.Loans
                 .SingleOrDefaultAsync(loan => loan.Id == id);
         }
 
-        public async Task UpdateLoanAsync(Guid id, Loan loan)
+        public async Task<Loan?> GetActiveLoanByBookIdAsync(Guid bookId)
+        {
+            return await this._context.Loans
+                .Where(loan => loan.BookId == bookId)
+                .Where(loan => loan.ReturnDate == null)
+                .Include(loan => loan.Book)
+                .Include(loan => loan.User)
+                .SingleOrDefaultAsync();
+        }
+
+
+        public async Task<bool> UpdateLoanAsync(Guid id, Loan loan)
         {
             var l = await this._context.Loans.SingleOrDefaultAsync(loan => loan.Id == id);
+
+            if (l == null) return false;
 
             l.LoanDate = loan.LoanDate;
             l.ReturnDate = loan.ReturnDate;
@@ -56,6 +80,7 @@ namespace LibraryAPI.src.Domain.Repositories.Loans
             l.BookId = loan.BookId;
 
             await this._context.SaveChangesAsync();
+            return true;
         }
     }
 }

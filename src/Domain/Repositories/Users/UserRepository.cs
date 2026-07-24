@@ -18,7 +18,7 @@ namespace LibraryAPI.src.Domain.Repositories.Users
             return user.Id;
         }
 
-        public async Task DeleteUserAsync(Guid id)
+        public async Task<bool> DeleteUserAsync(Guid id)
         {
             var user = await this._context.Users.SingleOrDefaultAsync(x => x.Id == id);
 
@@ -26,7 +26,9 @@ namespace LibraryAPI.src.Domain.Repositories.Users
             {
                 this._context.Users.Remove(user);
                 await this._context.SaveChangesAsync();
+                return true;
             }
+            return false;
         }
 
         public async Task<IEnumerable<User>> GetAllUsersAsync()
@@ -43,14 +45,17 @@ namespace LibraryAPI.src.Domain.Repositories.Users
                 .SingleOrDefaultAsync(user => user.Id == id);
         }
 
-        public async Task UpdateUserAsync(Guid id, User user)
+        public async Task<bool> UpdateUserAsync(Guid id, User user)
         {
             var u = await this._context.Users.SingleOrDefaultAsync(user => user.Id == id);
 
+
+            if (u == null) return false;
             u.Name = user.Name;
             u.Email = user.Email;
 
             await this._context.SaveChangesAsync();
+            return true;
         }
     }
 }

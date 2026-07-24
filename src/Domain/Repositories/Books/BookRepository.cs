@@ -20,7 +20,7 @@ namespace LibraryAPI.src.Domain.Repositories.Books
             return book.Id;
         }
 
-        public async Task DeleteBookAsync(Guid id)
+        public async Task<bool> DeleteBookAsync(Guid id)
         {
             var book = await this._context.Books.SingleOrDefaultAsync(x => x.Id == id);
 
@@ -28,7 +28,9 @@ namespace LibraryAPI.src.Domain.Repositories.Books
             {
                 this._context.Books.Remove(book);
                 await this._context.SaveChangesAsync();
+                return true;
             }
+            return false;
         }
 
         public async Task<IEnumerable<Book>> GetAllBooksAsync()
@@ -64,10 +66,11 @@ namespace LibraryAPI.src.Domain.Repositories.Books
                 .SingleOrDefaultAsync(book => book.Id == id);
         }
 
-        public async Task UpdateBookAsync(Guid id, Book book)
+        public async Task<bool> UpdateBookAsync(Guid id, Book book)
         {
             var b = await this._context.Books.SingleOrDefaultAsync(book => book.Id == id);
             
+            if (b == null) { return false; }
             b.Title = book.Title;
             b.Author = book.Author;
             b.ISBN = book.ISBN;
@@ -75,6 +78,7 @@ namespace LibraryAPI.src.Domain.Repositories.Books
             b.isAvailable = book.isAvailable;
 
             await this._context.SaveChangesAsync();
+            return true;
         }
     }
 }

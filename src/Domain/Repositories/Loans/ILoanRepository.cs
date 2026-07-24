@@ -6,8 +6,10 @@ namespace LibraryAPI.src.Domain.Repositories.Loans
     {
         Task<IEnumerable<Loan>> GetAllLoansAsync();
         Task<Loan?> GetLoanByIdAsync(Guid id);
-        Task DeleteLoanAsync(Guid id);
+        Task<bool> DeleteLoanAsync(Guid id);
         Task<Guid> AddLoanAsync(Loan loan);
-        Task UpdateLoanAsync(Guid id, Loan loan);
+        Task<bool> UpdateLoanAsync(Guid id, Loan loan);
+        Task<Loan?> GetActiveLoanByBookIdAsync(Guid bookId);
+        Task<IEnumerable<Loan>> GetActiveLoansAsync();
     }
 }
