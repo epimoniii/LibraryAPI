@@ -7,6 +7,8 @@ using Microsoft.EntityFrameworkCore;
 using LibraryAPI.src.Domain.Models;
 using LibraryAPI.src.Api.Dto;
 using LibraryAPI.src.Services.Books;
+using LibraryAPI.src.Services.Users;
+using LibraryAPI.src.Services.Loans;
 
 namespace LibraryAPI
 {
@@ -31,9 +33,17 @@ namespace LibraryAPI
             {
                 cfg.CreateMap<Book, BookDTO>();
                 cfg.CreateMap<Book, CreateBookDTO>();
+
+                cfg.CreateMap<User, UserDTO>();
+                cfg.CreateMap<User, CreateUserDTO>();
+
+                cfg.CreateMap<Loan, LoanDTO>();
+                cfg.CreateMap<Loan, CreateLoanDTO>();
             });
 
             builder.Services.AddScoped<IBookService, BookService>();
+            builder.Services.AddScoped<IUserService, UserService>();
+            builder.Services.AddScoped<ILoanService, LoanService>();
 
             builder.Services.AddControllers();
             builder.Services.AddEndpointsApiExplorer();
@@ -41,7 +51,6 @@ namespace LibraryAPI
 
             var app = builder.Build();
 
-            app.UseStatusCodePages();
             app.StartSeed();
 
             app.UseSwagger();
