@@ -8,57 +8,63 @@ namespace LibraryAPI.src.Services.Books
 {
     public class BookService : IBookService
     {
-        private readonly IBookRepository repository;
-        private readonly IMapper mapper;
-        private readonly ILogger<BookService> logger;
+        private readonly IBookRepository _bookRepository;
+        private readonly IMapper _mapper;
 
-        public BookService(IBookRepository repository, IMapper mapper, ILogger<BookService> logger)
+        public BookService(IBookRepository repository, IMapper mapper)
         {
-            this.repository = repository;
-            this.mapper = mapper;
-            this.logger = logger;
+            this._bookRepository = repository;
+            this._mapper = mapper;
         }
 
-        public async Task<Guid> CreateBookAsync(CreateBookDTO dto, CancellationToken ct)
+        public async Task<Guid> CreateBookAsync(CreateBookDTO dto)
         {
-            var book = mapper.Map<Book>(dto);
-            var id = await repository.AddBookAsync(book);
+            var book = new Book()
+            {
+                Title = dto.Title,
+                Author = dto.Author,
+                ISBN = dto.ISBN,
+                PublishedYear = dto.PublishedYear,
+                isAvailable = true
+            };
+            var id = await _bookRepository.AddBookAsync(book);
             return id;
         }
 
         public async Task<IEnumerable<BookDTO>> ListBooksAsync(bool? availability, string? author)
         {
-            var books = await repository.getAllBooksFilteredAsync(availability, author);
-            return mapper.Map<IEnumerable<BookDTO>>(books);
+            var books = await _bookRepository.getAllBooksFilteredAsync(availability, author);
+            return _mapper.Map<IEnumerable<BookDTO>>(books);
         }
 
-        public async Task UpdateBookAsync(Guid id, CreateBookDTO dto)
+        public async Task<bool> UpdateBookAsync(Guid id, CreateBookDTO dto)
         {
-            var book = await repository.GetBookByIdAsync(id) ?? throw new KeyNotFoundException();
+            var book = await _bookRepository.GetBookByIdAsync(id);
+
+            if (book == null) return false;
             book.ISBN = dto.ISBN;
             book.Author = dto.Author;
             book.PublishedYear = dto.PublishedYear;
             book.Title = dto.Title;
-            await repository.UpdateBookAsync(id, book);
+            var result = await _bookRepository.UpdateBookAsync(id, book);
+            return result;
         }
 
-        public async Task DeleteBookAsync(Guid id)
+        public async Task<bool> DeleteBookAsync(Guid id)
         {
-            var book = await repository.GetBookByIdAsync(id) ?? throw new KeyNotFoundException();
+            var book = await _bookRepository.GetBookByIdAsync(id);
 
-            if (book.isAvailable)
-            {
-                await repository.DeleteBookAsync(id);
-            } else
-            {
-                throw new InvalidOperationException();
-            }
+            if (book == null) return false;
+            if (!book.isAvailable) return false;
+            
+            var result = await _bookRepository.DeleteBookAsync(id);
+            return result;
         }
 
         public async Task<BookDTO> GetBookById(Guid id)
         {
-            var book = await repository.GetBookByIdAsync(id);
-            return mapper.Map<BookDTO>(book);
+            var book = await _bookRepository.GetBookByIdAsync(id);
+            return _mapper.Map<BookDTO>(book);
         }
     }
 }
